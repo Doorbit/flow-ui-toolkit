@@ -571,11 +571,15 @@ const validateElement = (element: any, path: string): string[] => {
     errors.push(`${path}: Element hat keine field_id`);
   }
 
-  // Prüfe, ob ein Titel vorhanden ist
-  if (!element.title) {
-    errors.push(`${path}: Element hat keinen Titel`);
-  } else if (typeof element.title === 'object' && (!element.title.de || !element.title.en)) {
-    errors.push(`${path}: Element hat keinen vollständigen Titel (de/en)`);
+  // Prüfe, ob ein Titel vorhanden ist. CustomUIElemente (SCANNER/ADDRESS/…) sind
+  // ausgenommen: portal-applications rendert sie mit eigener Überschrift, das Schema
+  // kennt für CustomUIElement kein `title` — ein erzwungener Titel wäre Schema-Drift.
+  if (element.pattern_type !== 'CustomUIElement') {
+    if (!element.title) {
+      errors.push(`${path}: Element hat keinen Titel`);
+    } else if (typeof element.title === 'object' && (!element.title.de || !element.title.en)) {
+      errors.push(`${path}: Element hat keinen vollständigen Titel (de/en)`);
+    }
   }
 
   // Prüfe spezifische Elementtypen
