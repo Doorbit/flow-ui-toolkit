@@ -16,7 +16,25 @@ export type UIElement =
   | ImageGalleryUIElement
   | FieldTextUIElement
   | TableUIElement
-  | ContactUIElement;
+  | ContactUIElement
+  | MetricUIElement;
+
+/**
+ * Anzeige-Format eines Werts (portal: `ValueFormat` an `FieldIdWithUnit.format`).
+ * Gilt in Kennzahl, Wertezeile, Tabellenspalte und Feldtext.
+ */
+export interface ValueFormat {
+  decimals?: number; // 0–3
+  prefix?: string;
+  suffix?: string;
+}
+
+/** Referenz auf einen Feldwert mit optionaler Einheit und Format (portal: `FieldIdWithUnit`). */
+export interface FieldValueReference {
+  field_id: FieldId;
+  unit?: string;
+  format?: ValueFormat;
+}
 
 export interface TextUIElement extends UIElementEdit {
   pattern_type: 'TextUIElement';
@@ -170,9 +188,7 @@ export interface KeyValueListUIElement extends UIElementEdit {
 
 export interface KeyValueListItem {
   key: TranslatableString;
-  field_value: {
-    field_id: FieldId;
-  };
+  field_value: FieldValueReference;
   icon?: string;
 }
 
@@ -197,7 +213,7 @@ export interface ImageGalleryUIElement extends UIElementEdit {
 export interface FieldTextUIElement extends UIElementEdit {
   pattern_type: 'FieldTextUIElement';
   type: 'HEADING' | 'PARAGRAPH';
-  field_value: { field_id: FieldId };
+  field_value: FieldValueReference;
   // Textausrichtung (portal: align; GraphQL: horizontalAlignment).
   align?: 'LEFT' | 'CENTER';
   unit?: string;
@@ -213,11 +229,30 @@ export interface TableUIElement extends UIElementEdit {
   // Blendet die Index-/Laufnummern-Spalte aus (portal: hide_index_column).
   hide_index_column?: boolean;
   columns: TableColumn[];
+  // Summenzeile (Ergebnisseite): je Eintrag eine Spalte (Index über ALLE Spalten) und die Rechenart.
+  footer?: TableFooterCell[];
 }
 
 export interface TableColumn {
   header: TranslatableString;
-  field_value: { field_id: FieldId };
+  field_value: FieldValueReference;
+}
+
+export interface TableFooterCell {
+  column_index: number;
+  aggregate: 'SUM' | 'AVG' | 'COUNT';
+  label?: TranslatableString;
+}
+
+/**
+ * Kennzahl als Kachel (Ergebnisseite für Kunden). Aufeinanderfolgende Kennzahlen stehen als Kachelreihe.
+ * Eine eigene Berechnung ist eine Formel des Moduls unter dem Feldnamen von `value`.
+ */
+export interface MetricUIElement extends UIElementEdit {
+  pattern_type: 'MetricUIElement';
+  label: TranslatableString;
+  value: FieldValueReference;
+  emphasis?: 'DEFAULT' | 'PRIMARY';
 }
 
 /**

@@ -61,6 +61,14 @@ export interface Page {
   // Die Seite ist dann nur sichtbar, wenn das Modul aktiv ist (`module_<id>_active === true`).
   // null/absent = gehört zu keinem Modul (immer sichtbar).
   module_id?: string;
+  // Nur an Ansichtsseiten: markiert die Ergebnisseite für Kunden (erster Reiter der Projekt-Ansicht,
+  // im Teilen-Link mit fertigen Werten, als PDF ladbar).
+  output?: PageOutput;
+}
+
+export interface PageOutput {
+  kind: 'RESULT';
+  pdf?: { title?: TranslatableString };
 }
 
 export interface SubFlow {

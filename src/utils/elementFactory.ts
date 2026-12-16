@@ -17,7 +17,8 @@ import {
   ImageGalleryUIElement,
   FieldTextUIElement,
   TableUIElement,
-  ContactUIElement
+  ContactUIElement,
+  MetricUIElement
 } from '../models/uiElements';
 
 /**
@@ -1416,6 +1417,17 @@ export const createElement = (type: string): PatternLibraryElement => {
             en: 'Table'
           }
         } as TableUIElement
+      };
+
+    case 'MetricUIElement':
+      return {
+        element: {
+          pattern_type: 'MetricUIElement',
+          required: false,
+          label: { de: 'Kennzahl', en: 'Key figure' },
+          value: { field_id: { field_name: '' } },
+          emphasis: 'DEFAULT'
+        } as MetricUIElement
       };
 
     case 'ContactUIElement':
