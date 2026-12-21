@@ -211,6 +211,24 @@ export interface ImageGalleryUIElement extends UIElementEdit {
   display_position?: 'LEFT' | 'RIGHT';
   id_field_value?: { field_id: FieldId };
   field_id?: FieldId;
+  /**
+   * Foto-Sammlung (portal: `ImageGalleryUIElement.photo_sources`, Ergebnisseite eigener Module): Fotos aller Quellen
+   * in dieser Reihenfolge, jedes einmal. Gebaut wird sie im Modul-Baukasten von portal; hier bleibt sie beim
+   * Round-Trip unverändert erhalten.
+   */
+  photo_sources?: PhotoSource[];
+  show_source_titles?: boolean;
+  show_captions?: boolean;
+}
+
+/** Eine Quelle der Foto-Sammlung (portal: `PhotoSource`). */
+export interface PhotoSource {
+  type: 'FIELD' | 'MARKER' | 'RADIATOR';
+  field_id?: FieldId;
+  caption_field_id?: FieldId;
+  /** Nur MARKER: gewählte Arten (z. B. `MOLD`, `CRACK`), fehlt = alle Markierungen. */
+  kinds?: string[];
+  title?: TranslatableString;
 }
 
 /**
