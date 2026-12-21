@@ -40,6 +40,13 @@ export interface TextUIElement extends UIElementEdit {
   pattern_type: 'TextUIElement';
   type: 'PARAGRAPH' | 'HEADING';
   text: TranslatableString;
+  /**
+   * Nur beim Ausliefern (portal: `TextUIElement.placeholder_values`, „Only needed for GET not SET"): die Felder,
+   * auf die der Text mit `{feldname}`-Platzhaltern verweist — für ein Auswahlfeld samt `possible_enum_values`.
+   * portal bestimmt die Liste bei jeder Auslieferung neu. Der Editor pflegt sie nicht; steht sie in einem
+   * importierten JSON, bleibt sie beim Round-Trip unverändert erhalten.
+   */
+  placeholder_values?: FieldValueReference[];
 }
 
 export interface SingleSelectionUIElement extends UIElementEdit {
