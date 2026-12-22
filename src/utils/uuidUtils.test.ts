@@ -507,7 +507,7 @@ describe('uuidUtils', () => {
         id: 'ext_m_result',
         title: { de: 'Ergebnis' },
         module_id: 'grp_m',
-        output: { kind: 'RESULT', pdf: { title: { de: 'Angebot' } } },
+        output: { kind: 'RESULT', pdf: { title: { de: 'Angebot' } }, toggles: [{ field_id: { field_name: 'ext_m_show_unit_prices' }, title: { de: 'Einzelpreise zeigen' }, default_on: true }] },
         elements: [
           { element: { pattern_type: 'MetricUIElement', label: { de: 'Gesamt' }, emphasis: 'PRIMARY',
             value: { field_id: { field_name: 'ext_m_total' }, unit: 'EURO', format: { decimals: 0, suffix: ' €' } } } },
@@ -516,7 +516,8 @@ describe('uuidUtils', () => {
           { element: { pattern_type: 'TableUIElement', title: { de: 'Positionen' }, hide_index_column: true,
             columns: [
               { header: { de: 'Posten' }, field_value: { field_id: { field_name: 'ext_m_item' } } },
-              { header: { de: 'Preis' }, field_value: { field_id: { field_name: 'ext_m_price' }, format: { decimals: 2 } } },
+              { header: { de: 'Preis' }, field_value: { field_id: { field_name: 'ext_m_price' }, format: { decimals: 2 } },
+                visibility_condition: { operator_type: 'RFO', field_id: { field_name: 'ext_m_show_unit_prices' }, op: 'ne', value: false } },
             ],
             footer: [{ column_index: 1, aggregate: 'SUM', label: { de: 'Summe' } }] } },
         ],

@@ -1,4 +1,4 @@
-import { TranslatableString, UIElementEdit, FieldId } from './listingFlow';
+import { TranslatableString, UIElementEdit, FieldId, VisibilityCondition } from './listingFlow';
 
 export type UIElement =
   | BooleanUIElement
@@ -261,6 +261,8 @@ export interface TableUIElement extends UIElementEdit {
 export interface TableColumn {
   header: TranslatableString;
   field_value: FieldValueReference;
+  // Blendet nur diese Spalte aus. `column_index` der Summenzeile zählt weiter über alle Spalten.
+  visibility_condition?: VisibilityCondition;
 }
 
 export interface TableFooterCell {

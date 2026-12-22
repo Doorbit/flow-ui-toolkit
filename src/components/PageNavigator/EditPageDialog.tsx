@@ -40,6 +40,7 @@ import { toBuilderFormat, fromBuilderFormat, BuilderCondition } from '../../util
 import { transformEditPageToViewPage } from '../../utils/viewModeTransformer';
 import { tokens } from '../../theme/tokens';
 import LayoutPreview from './LayoutPreview';
+import { updatePageOutput } from '../../utils/pageOutput';
 import {
   SUPPORTED_PAGE_LAYOUTS,
   PAGE_LAYOUT_STANDARD,
@@ -271,8 +272,7 @@ const EditPageDialog: React.FC<EditPageDialogProps> = ({
     };
     if (!isEditPage) {
       if (isResultPage) {
-        const pdfTitle = pdfTitleDe.trim() ? { ...(page.output?.pdf?.title || {}), de: pdfTitleDe } : undefined;
-        updatedPage.output = pdfTitle ? { kind: 'RESULT', pdf: { ...(page.output?.pdf || {}), title: pdfTitle } } : { kind: 'RESULT' };
+        updatedPage.output = updatePageOutput(page.output, pdfTitleDe);
       } else {
         delete updatedPage.output;
       }

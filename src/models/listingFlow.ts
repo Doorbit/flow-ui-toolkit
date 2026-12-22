@@ -69,6 +69,18 @@ export interface Page {
 export interface PageOutput {
   kind: 'RESULT';
   pdf?: { title?: TranslatableString };
+  // Schalter der Seite im Projekt, z. B. „Einzelpreise zeigen“.
+  toggles?: PageOutputToggle[];
+}
+
+/**
+ * Ein Schalter speichert seine Wahl als Ja/Nein-Wert im Projekt. Was er ausblendet, sagen Bedingungen auf dieses Feld; damit die
+ * Vorgabe ohne Wahl gilt: `default_on: true` mit „ungleich false“, `default_on: false` mit „gleich true“.
+ */
+export interface PageOutputToggle {
+  field_id: { field_name: string };
+  title: TranslatableString;
+  default_on: boolean;
 }
 
 export interface SubFlow {
