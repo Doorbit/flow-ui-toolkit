@@ -61,6 +61,26 @@ export interface Page {
   // Die Seite ist dann nur sichtbar, wenn das Modul aktiv ist (`module_<id>_active === true`).
   // null/absent = gehört zu keinem Modul (immer sichtbar).
   module_id?: string;
+  // Nur an Ansichtsseiten: markiert die Ergebnisseite für Kunden (erster Reiter der Projekt-Ansicht,
+  // im Teilen-Link mit fertigen Werten, als PDF ladbar).
+  output?: PageOutput;
+}
+
+export interface PageOutput {
+  kind: 'RESULT';
+  pdf?: { title?: TranslatableString };
+  // Schalter der Seite im Projekt, z. B. „Einzelpreise zeigen“.
+  toggles?: PageOutputToggle[];
+}
+
+/**
+ * Ein Schalter speichert seine Wahl als Ja/Nein-Wert im Projekt. Was er ausblendet, sagen Bedingungen auf dieses Feld; damit die
+ * Vorgabe ohne Wahl gilt: `default_on: true` mit „ungleich false“, `default_on: false` mit „gleich true“.
+ */
+export interface PageOutputToggle {
+  field_id: { field_name: string };
+  title: TranslatableString;
+  default_on: boolean;
 }
 
 export interface SubFlow {

@@ -95,6 +95,7 @@ export const listingFlowSchema = {
         reqIf('TextUIElement', ['text'], { text: { type: 'object' } }),
         reqIf('FieldTextUIElement', ['field_value']),
         reqIf('TableUIElement', ['columns'], { columns: { type: 'array' } }),
+        reqIf('MetricUIElement', ['label', 'value'], { label: { type: 'object' }, value: { type: 'object' } }),
         reqIf('KeyValueListUIElement', ['items'], { items: { type: 'array' } }),
         reqIf('FileUIElement', ['id_field_id', 'allowed_file_types'], {
           id_field_id: { $ref: '#/definitions/FieldId' },

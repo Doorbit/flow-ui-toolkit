@@ -50,11 +50,14 @@ import {
   ImageGalleryUIElement,
   FieldTextUIElement,
   TableUIElement,
-  TableColumn
+  TableColumn,
+  MetricUIElement
 } from '../../models/uiElements';
 import { VisibilityConditionEditor } from './editors/VisibilityConditionEditor';
 import FileElementEditor from './editors/FileElementEditor';
 import ChipGroupEditor from './editors/ChipGroupEditor';
+import MetricElementEditor from './editors/MetricElementEditor';
+import ValueFormatFields from './editors/ValueFormatFields';
 import SubflowNavigator from './common/SubflowNavigator';
 import { TranslatableField } from './common/TranslatableField';
 import IconField from './common/IconField';
@@ -3196,6 +3199,16 @@ const PropertyEditor: React.FC<PropertyEditorProps> = ({ element, onUpdate }) =>
         );
       }
 
+      case 'MetricUIElement': {
+        const metricElement = element.element as MetricUIElement;
+        return (
+          <MetricElementEditor
+            element={metricElement}
+            onUpdate={(updated) => onUpdate({ ...element, element: updated })}
+          />
+        );
+      }
+
       case 'TableUIElement': {
         const tableElement = element.element as TableUIElement;
         const columns: TableColumn[] = tableElement.columns || [];
@@ -3248,10 +3261,41 @@ const PropertyEditor: React.FC<PropertyEditorProps> = ({ element, onUpdate }) =>
                   helperText="Feld-ID des Edit-Modus-Feldes für diese Spalte"
                   onChange={(e) => {
                     const newCols = columns.map((c, i) =>
-                      i === idx ? { ...c, field_value: { field_id: { field_name: e.target.value } } } : c
+                      i === idx ? { ...c, field_value: { ...c.field_value, field_id: { field_name: e.target.value } } } : c
                     );
                     onUpdate({ ...element, element: { ...tableElement, columns: newCols } as TableUIElement });
                   }}
+                />
+                <Box sx={{ mt: 1 }}>
+                  <ValueFormatFields
+                    format={col.field_value?.format}
+                    onChange={(format) => {
+                      const newCols = columns.map((c, i) => {
+                        if (i !== idx) return c;
+                        const fieldValue = { ...c.field_value, format };
+                        if (!format) delete fieldValue.format;
+                        return { ...c, field_value: fieldValue };
+                      });
+                      onUpdate({ ...element, element: { ...tableElement, columns: newCols } as TableUIElement });
+                    }}
+                  />
+                </Box>
+                <FormControlLabel
+                  sx={{ mt: 1 }}
+                  label="Summe in der Summenzeile"
+                  control={
+                    <Switch
+                      size="small"
+                      checked={(tableElement.footer || []).some((cell) => cell.column_index === idx && cell.aggregate === 'SUM')}
+                      onChange={(e) => {
+                        const others = (tableElement.footer || []).filter((cell) => cell.column_index !== idx);
+                        const footer = e.target.checked ? [...others, { column_index: idx, aggregate: 'SUM' as const }] : others;
+                        const updated: TableUIElement = { ...tableElement, footer: footer.sort((a, b) => a.column_index - b.column_index) };
+                        if (footer.length === 0) delete updated.footer;
+                        onUpdate({ ...element, element: updated });
+                      }}
+                    />
+                  }
                 />
                 <Button
                   size="small"
@@ -3259,7 +3303,13 @@ const PropertyEditor: React.FC<PropertyEditorProps> = ({ element, onUpdate }) =>
                   sx={{ mt: 1 }}
                   onClick={() => {
                     const newCols = columns.filter((_, i) => i !== idx);
-                    onUpdate({ ...element, element: { ...tableElement, columns: newCols } as TableUIElement });
+                    // Summen zählen über die Spalten-Position: dahinterliegende rücken nach.
+                    const footer = (tableElement.footer || [])
+                      .filter((cell) => cell.column_index !== idx)
+                      .map((cell) => (cell.column_index > idx ? { ...cell, column_index: cell.column_index - 1 } : cell));
+                    const updated: TableUIElement = { ...tableElement, columns: newCols, footer };
+                    if (footer.length === 0) delete updated.footer;
+                    onUpdate({ ...element, element: updated });
                   }}
                 >
                   Spalte entfernen

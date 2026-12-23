@@ -20,7 +20,8 @@ import {
   PhotoLibrary as ImageGalleryIcon,
   TextSnippet as FieldTextIcon,
   TableChart as TableIcon,
-  ContactMail as ContactIcon
+  ContactMail as ContactIcon,
+  Speed as MetricIcon
 } from '@mui/icons-material';
 import { tokens } from '../../theme/tokens';
 
@@ -108,6 +109,7 @@ const elements: ElementType[] = [
   { type: 'ImageGalleryUIElement', label: 'Bildergalerie (View)', icon: <ImageGalleryIcon />, category: 'view' },
   { type: 'FieldTextUIElement', label: 'Feldtext (View)', icon: <FieldTextIcon />, category: 'view' },
   { type: 'TableUIElement', label: 'Tabelle (View)', icon: <TableIcon />, category: 'view' },
+  { type: 'MetricUIElement', label: 'Kennzahl (View)', icon: <MetricIcon />, category: 'view' },
   { type: 'ContactUIElement', label: 'Kontakt (View)', icon: <ContactIcon />, category: 'view' }
 ];
 

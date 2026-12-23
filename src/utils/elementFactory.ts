@@ -17,7 +17,8 @@ import {
   ImageGalleryUIElement,
   FieldTextUIElement,
   TableUIElement,
-  ContactUIElement
+  ContactUIElement,
+  MetricUIElement
 } from '../models/uiElements';
 
 /**
@@ -1254,8 +1255,10 @@ export const createElement = (type: string): PatternLibraryElement => {
           type: 'ADDRESS',
           id: `address-${uuidv4().substring(0, 8)}`,
           required: false,
-          // Kein Default-`title` (portal rendert eigene Überschrift); nur das für die
-          // Navigation genutzte short_title setzen.
+          title: {
+            de: 'Adresse ermitteln',
+            en: 'Determine address'
+          },
           short_title: {
             de: 'Adresse',
             en: 'Address'
@@ -1291,9 +1294,12 @@ export const createElement = (type: string): PatternLibraryElement => {
           id: `location-${uuidv4().substring(0, 8)}`,
           icon: 'mdiMapMarker',
           required: false,
-          // Kein Default-`title` (portal rendert eigene Überschrift); nur short_title.
           short_title: {
             de: 'Lage',
+            en: 'Location'
+          },
+          title: {
+            de: 'Standort',
             en: 'Location'
           },
           elements: []
@@ -1308,10 +1314,13 @@ export const createElement = (type: string): PatternLibraryElement => {
           id: `admin-boundary-${uuidv4().substring(0, 8)}`,
           icon: 'mdiHomeGroup',
           required: false,
-          // Kein Default-`title` (portal rendert eigene Überschrift); nur short_title.
           short_title: {
             de: 'Nachbarschaft',
             en: 'Administrative boundary'
+          },
+          title: {
+            de: 'Umgebungsinfos',
+            en: 'Environment information'
           },
           elements: []
         } as CustomUIElement
@@ -1408,6 +1417,17 @@ export const createElement = (type: string): PatternLibraryElement => {
             en: 'Table'
           }
         } as TableUIElement
+      };
+
+    case 'MetricUIElement':
+      return {
+        element: {
+          pattern_type: 'MetricUIElement',
+          required: false,
+          label: { de: 'Kennzahl', en: 'Key figure' },
+          value: { field_id: { field_name: '' } },
+          emphasis: 'DEFAULT'
+        } as MetricUIElement
       };
 
     case 'ContactUIElement':

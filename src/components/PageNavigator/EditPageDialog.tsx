@@ -40,6 +40,7 @@ import { toBuilderFormat, fromBuilderFormat, BuilderCondition } from '../../util
 import { transformEditPageToViewPage } from '../../utils/viewModeTransformer';
 import { tokens } from '../../theme/tokens';
 import LayoutPreview from './LayoutPreview';
+import { updatePageOutput } from '../../utils/pageOutput';
 import {
   SUPPORTED_PAGE_LAYOUTS,
   PAGE_LAYOUT_STANDARD,
@@ -72,6 +73,9 @@ const EditPageDialog: React.FC<EditPageDialogProps> = ({
   // Layout treu zum gespeicherten Wert; abwesendes layout = Standard (leerer String im Select).
   const [layout, setLayout] = useState<string>(page.layout ?? PAGE_LAYOUT_STANDARD);
   const [moduleId, setModuleId] = useState(page.module_id || '');
+  // Ergebnisseite für Kunden (`output.kind = RESULT`) — nur an Ansichtsseiten.
+  const [isResultPage, setIsResultPage] = useState<boolean>(page.output?.kind === 'RESULT');
+  const [pdfTitleDe, setPdfTitleDe] = useState<string>(page.output?.pdf?.title?.de || '');
   const [iconSelectorOpen, setIconSelectorOpen] = useState(false);
   const [visibilityCondition, setVisibilityCondition] = useState<VisibilityCondition | undefined>(page.visibility_condition);
   const [builderCondition, setBuilderCondition] = useState<BuilderCondition | undefined>(toBuilderFormat(page.visibility_condition));
@@ -266,6 +270,13 @@ const EditPageDialog: React.FC<EditPageDialogProps> = ({
       module_id: moduleId || undefined,
       visibility_condition: visibilityCondition
     };
+    if (!isEditPage) {
+      if (isResultPage) {
+        updatedPage.output = updatePageOutput(page.output, pdfTitleDe);
+      } else {
+        delete updatedPage.output;
+      }
+    }
 
     // Generiere View-Page basierend auf Toggle
     let viewPage: Page | undefined;
@@ -541,6 +552,26 @@ const EditPageDialog: React.FC<EditPageDialogProps> = ({
                   : 'Seite nur sichtbar, wenn das zugeordnete Modul aktiv ist.'}
               </FormHelperText>
             </FormControl>
+
+            {/* Ergebnisseite für Kunden — nur Ansichtsseiten können Ausgabe sein. */}
+            {!isEditPage && (
+              <Box sx={{ mb: 3 }}>
+                <FormControlLabel
+                  control={<Switch checked={isResultPage} onChange={(e) => setIsResultPage(e.target.checked)} />}
+                  label="Ergebnisseite für Kunden (erster Reiter, Teilen-Link, PDF)"
+                />
+                {isResultPage && (
+                  <TextField
+                    label="Titel im PDF (optional)"
+                    size="small"
+                    fullWidth
+                    sx={{ mt: 1 }}
+                    value={pdfTitleDe}
+                    onChange={(e) => setPdfTitleDe(e.target.value)}
+                  />
+                )}
+              </Box>
+            )}
 
             {/* Icon-Auswahl */}
             <Typography variant="subtitle1" gutterBottom>

@@ -1,4 +1,4 @@
-import { TranslatableString, UIElementEdit, FieldId } from './listingFlow';
+import { TranslatableString, UIElementEdit, FieldId, VisibilityCondition } from './listingFlow';
 
 export type UIElement =
   | BooleanUIElement
@@ -16,12 +16,37 @@ export type UIElement =
   | ImageGalleryUIElement
   | FieldTextUIElement
   | TableUIElement
-  | ContactUIElement;
+  | ContactUIElement
+  | MetricUIElement;
+
+/**
+ * Anzeige-Format eines Werts (portal: `ValueFormat` an `FieldIdWithUnit.format`).
+ * Gilt in Kennzahl, Wertezeile, Tabellenspalte und Feldtext.
+ */
+export interface ValueFormat {
+  decimals?: number; // 0–3
+  prefix?: string;
+  suffix?: string;
+}
+
+/** Referenz auf einen Feldwert mit optionaler Einheit und Format (portal: `FieldIdWithUnit`). */
+export interface FieldValueReference {
+  field_id: FieldId;
+  unit?: string;
+  format?: ValueFormat;
+}
 
 export interface TextUIElement extends UIElementEdit {
   pattern_type: 'TextUIElement';
   type: 'PARAGRAPH' | 'HEADING';
   text: TranslatableString;
+  /**
+   * Nur beim Ausliefern (portal: `TextUIElement.placeholder_values`, „Only needed for GET not SET"): die Felder,
+   * auf die der Text mit `{feldname}`-Platzhaltern verweist — für ein Auswahlfeld samt `possible_enum_values`.
+   * portal bestimmt die Liste bei jeder Auslieferung neu. Der Editor pflegt sie nicht; steht sie in einem
+   * importierten JSON, bleibt sie beim Round-Trip unverändert erhalten.
+   */
+  placeholder_values?: FieldValueReference[];
 }
 
 export interface SingleSelectionUIElement extends UIElementEdit {
@@ -170,9 +195,7 @@ export interface KeyValueListUIElement extends UIElementEdit {
 
 export interface KeyValueListItem {
   key: TranslatableString;
-  field_value: {
-    field_id: FieldId;
-  };
+  field_value: FieldValueReference;
   icon?: string;
 }
 
@@ -188,6 +211,24 @@ export interface ImageGalleryUIElement extends UIElementEdit {
   display_position?: 'LEFT' | 'RIGHT';
   id_field_value?: { field_id: FieldId };
   field_id?: FieldId;
+  /**
+   * Foto-Sammlung (portal: `ImageGalleryUIElement.photo_sources`, Ergebnisseite eigener Module): Fotos aller Quellen
+   * in dieser Reihenfolge, jedes einmal. Gebaut wird sie im Modul-Baukasten von portal; hier bleibt sie beim
+   * Round-Trip unverändert erhalten.
+   */
+  photo_sources?: PhotoSource[];
+  show_source_titles?: boolean;
+  show_captions?: boolean;
+}
+
+/** Eine Quelle der Foto-Sammlung (portal: `PhotoSource`). */
+export interface PhotoSource {
+  type: 'FIELD' | 'MARKER' | 'RADIATOR';
+  field_id?: FieldId;
+  caption_field_id?: FieldId;
+  /** Nur MARKER: gewählte Arten (z. B. `MOLD`, `CRACK`), fehlt = alle Markierungen. */
+  kinds?: string[];
+  title?: TranslatableString;
 }
 
 /**
@@ -197,7 +238,7 @@ export interface ImageGalleryUIElement extends UIElementEdit {
 export interface FieldTextUIElement extends UIElementEdit {
   pattern_type: 'FieldTextUIElement';
   type: 'HEADING' | 'PARAGRAPH';
-  field_value: { field_id: FieldId };
+  field_value: FieldValueReference;
   // Textausrichtung (portal: align; GraphQL: horizontalAlignment).
   align?: 'LEFT' | 'CENTER';
   unit?: string;
@@ -213,11 +254,32 @@ export interface TableUIElement extends UIElementEdit {
   // Blendet die Index-/Laufnummern-Spalte aus (portal: hide_index_column).
   hide_index_column?: boolean;
   columns: TableColumn[];
+  // Summenzeile (Ergebnisseite): je Eintrag eine Spalte (Index über ALLE Spalten) und die Rechenart.
+  footer?: TableFooterCell[];
 }
 
 export interface TableColumn {
   header: TranslatableString;
-  field_value: { field_id: FieldId };
+  field_value: FieldValueReference;
+  // Blendet nur diese Spalte aus. `column_index` der Summenzeile zählt weiter über alle Spalten.
+  visibility_condition?: VisibilityCondition;
+}
+
+export interface TableFooterCell {
+  column_index: number;
+  aggregate: 'SUM' | 'AVG' | 'COUNT';
+  label?: TranslatableString;
+}
+
+/**
+ * Kennzahl als Kachel (Ergebnisseite für Kunden). Aufeinanderfolgende Kennzahlen stehen als Kachelreihe.
+ * Eine eigene Berechnung ist eine Formel des Moduls unter dem Feldnamen von `value`.
+ */
+export interface MetricUIElement extends UIElementEdit {
+  pattern_type: 'MetricUIElement';
+  label: TranslatableString;
+  value: FieldValueReference;
+  emphasis?: 'DEFAULT' | 'PRIMARY';
 }
 
 /**
